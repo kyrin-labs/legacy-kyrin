@@ -1,12 +1,12 @@
 {
   "name": "kyrin",
-  "version": "0.0.1-experimental.15",
+  "version": "0.0.1-experimental.16",
   "description": "A simple, fast web framework for Bun",
   "type": "module",
   "main": "./dist/lib.js",
   "types": "./dist/lib.d.ts",
   "bin": {
-    "kyrin": "./bin/kyrin"
+    "kyrin": "bin/kyrin"
   },
   "exports": {
     ".": {

@@ -126,6 +126,18 @@ export class Kyrin {
     }
 
     console.log("🔄 Running auto migration...");
+
+    const statements = await this._db.sync(
+      options.dryRun ? { dryRun: true } : {}
+    );
+
+    if (options.dryRun && Array.isArray(statements)) {
+      for (const sql of statements) {
+        console.log(`  ${sql}`);
+      }
+      console.log("");
+    }
+
     console.log("✓ Migration complete\n");
   }
 
@@ -462,10 +474,12 @@ export class Kyrin {
    * const app = new Kyrin({ port: 3000 });
    * app.get("/", () => ({ message: "Hello!" }));
    * app.listen(3000);
+   * app.listen(3000, () => console.log("ready"));
    * ```
    */
-  listen(port?: number): void {
-    const finalPort = port ?? this.config.port!;
+  listen(port?: number | (() => void), callback?: () => void): void {
+    const finalPort = typeof port === "number" ? port : this.config.port!;
+    const onListen = typeof port === "function" ? port : callback;
     const hostname = this.config.hostname!;
 
     Bun.serve({
@@ -480,5 +494,6 @@ export class Kyrin {
     });
 
     console.log(`🐲 Kyrin running at http://${hostname}:${finalPort}`);
+    onListen?.();
   }
 }

@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.0.1-experimental.16] - 2026-12-08
+
+Final release of the 0.0.x line. **End-of-life — no new features.**
+
+**Fixed:**
+
+- **`bunx kyrin spawn` no longer crashes** — the generated app imported a `db` export that no longer exists; it now uses `database()`
+- **`app.migrate()` actually migrates** — it calls `db.sync()` instead of only printing "Migration complete"
+- **`db.sync()` no longer fails on first run** — `duplicate column name: id` (CREATE TABLE was followed by an ALTER for every column)
+- **`app.listen(3000, cb)` works** — the documented callback signature is now supported (`listen(cb)` too)
+- **`tsc` build works again with current TypeScript** — `tsconfig.json` no longer names `bun-types` (= `TS2688` when deps are not installed) and drops the removed `baseUrl` option, so `bun run build` / CI keeps working
+- **Scaffold ships `@types/bun` + `typescript`** as devDependencies so the generated project type-checks without extra setup
+
+**Known limitations (not fixed, EOL):**
+
+- Route params are not URL-escaped
+- `OPTIONS`/`HEAD` handling is incomplete (`405`, `HEAD` fallthrough)
+- Sessions are stored in memory
+
 ## [0.0.1-experimental.4] - 2026-02-18
 
 Custom error handlers, static file serving, validation, and custom primary keys!

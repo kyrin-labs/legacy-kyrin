@@ -46,7 +46,7 @@ async function main() {
     }
   }
 
-  console.log(`\n${GREEN}KyRin Spawn v0.0.1-experimental.14${RESET}\n`);
+  console.log(`\n${GREEN}KyRin Spawn v0.0.1-experimental.16${RESET}\n`);
 
   let finalProjectName = projectName;
   let finalDbType: string | null = getDbTypeFromArg(dbArg);
@@ -101,7 +101,13 @@ async function main() {
       build: "bun build src/index.ts --outdir dist --target bun",
     },
     dependencies: {
-      kyrin: "latest",
+      // Pinned exact on purpose: 0.0.1-experimental.16 is the final 0.0.x release.
+      // Do not float on "latest" — a dist-tag can move, a version cannot.
+      kyrin: "0.0.1-experimental.16",
+    },
+    devDependencies: {
+      "@types/bun": "latest",
+      typescript: "^5",
     },
   };
 
@@ -115,9 +121,9 @@ async function main() {
     "target": "ESNext",
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "types": ["bun"],
     "strict": true,
-    "skipLibCheck": true,
-    "types": ["bun-types"]
+    "skipLibCheck": true
   }
 }
 `);
@@ -128,6 +134,13 @@ dist/
 *.db
 .env
 `);
+
+  const connectionString: Record<string, string> = {
+    sqlite: "sqlite:./data.db",
+    postgres: "postgres://user:password@localhost:5432/mydb",
+    mysql: "mysql://user:password@localhost:3306/mydb",
+  };
+  const connection = connectionString[finalDbType ?? "sqlite"] ?? "sqlite:./data.db";
 
   const indexContent = finalDbType === "none"
     ? `import { Kyrin } from "kyrin";
@@ -140,19 +153,17 @@ app.listen(3000, () => {
   console.log("Server running at http://localhost:3000");
 });
 `
-    : `import { Kyrin, db } from "kyrin";
+    : `import { Kyrin, database } from "kyrin";
 
 const app = new Kyrin({ development: true });
-
-db.connect({
-  client: "${finalDbType}",
-  connection: {
-    filename: "./data.db"
-  },
-  useNullAsDefault: true
-});
+const db = database("${connection}");
 
 app.get("/", () => ({ message: "Hello Kyrin! 🐉" }));
+
+app.get("/db", async () => {
+  const rows = await db.query<{ ok: number }>("SELECT 1 AS ok");
+  return { connected: true, result: rows[0] ?? null };
+});
 
 app.listen(3000, () => {
   console.log("Server running at http://localhost:3000");

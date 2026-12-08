@@ -5,7 +5,9 @@
     "module": "ESNext",         // Use standard ES Modules
     "moduleResolution": "bundler", // Best for Bun/Vite (simulates modern resolution)
     "lib": ["ESNext"],          // Focus on backend/modern standards (no DOM clutter by default)
-    "types": ["bun-types"],     // Auto-include Bun global types
+    // "bun" = node_modules/@types/bun (which pulls bun-types transitively).
+    // Do NOT name "bun-types" directly: it only resolves once deps are installed (TS2688).
+    "types": ["bun"],
 
     // 2. Output & Library Mode
     "noEmit": false,             // Must be false to output files
@@ -28,13 +30,7 @@
     "moduleDetection": "force",      // Treat every file as a module
     "skipLibCheck": true,            // Speed up builds by skipping d.ts checks of dependencies
     "resolveJsonModule": true,       // Import JSON files strictly
-    "esModuleInterop": true,         // Compat with CommonJS packages
-    
-    // Developer Experience
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["./src/*"]
-    }
+    "esModuleInterop": true         // Compat with CommonJS packages
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]

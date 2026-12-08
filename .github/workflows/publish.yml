@@ -24,3 +24,6 @@ jobs:
         uses: JS-DevTools/npm-publish@v3
         with:
           token: ${{ secrets.NPM_TOKEN }}
+          # npm refuses to publish a prerelease version (x.y.z-something) unless an
+          # explicit --tag is given. This repo only ships prereleases, so pin it.
+          tag: latest

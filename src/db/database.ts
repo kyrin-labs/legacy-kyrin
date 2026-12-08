@@ -148,6 +148,16 @@ export class Database implements DatabaseClient {
     }
   }
 
+  /** Async-safe table existence check (works for sync and async clients) */
+  private async _tableExistsAsync(tableName: string): Promise<boolean> {
+    try {
+      await this.client.queryOne(`SELECT 1 FROM ${tableName} LIMIT 1`);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   private _createTableSQL(tableName: string, columns: ColumnInfo[]): string {
     const colDefs = columns.map(c => {
       const parts = [c.name, c.type];
@@ -177,10 +187,17 @@ export class Database implements DatabaseClient {
       if (options.force) {
         statements.push(`DROP TABLE IF EXISTS ${model.tableName}`);
         statements.push(model.toCreateSQL());
-      } else {
-        statements.push(model.toCreateSQL());
-        const alterStatements = await model.toAlterSQL(this);
-        statements.push(...alterStatements);
+        continue;
+      }
+
+      const existed = await this._tableExistsAsync(model.tableName);
+
+      statements.push(model.toCreateSQL());
+
+      // A table created by the statement above already contains every column,
+      // so ALTER is only needed when the table already existed before the sync.
+      if (existed) {
+        statements.push(...(await model.toAlterSQL(this)));
       }
     }
 
