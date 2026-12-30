@@ -48,12 +48,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/kyrinjs/kyrin.git"
+    "url": "https://github.com/kyrin-labs/legacy-kyrin.git"
   },
   "bugs": {
-    "url": "https://github.com/kyrinjs/Kyrin/issues"
+    "url": "https://github.com/kyrin-labs/legacy-kyrin/issues"
   },
-  "homepage": "https://github.com/kyrinjs/Kyrin#readme",
+  "homepage": "https://github.com/kyrin-labs/legacy-kyrin#readme",
   "license": "MIT",
   "dependencies": {
     "jose": "^6.2.3",
